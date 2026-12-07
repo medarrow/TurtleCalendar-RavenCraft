@@ -13,7 +13,7 @@ It shows:
 * Raid lockouts and instance IDs for all your characters on the realm
 * Your 5-per-hour instance lockout timers
 * Darkmoon Faire location (Mulgore or Elwynn Forest)
-* World buff timers, if you have PizzaWorldBuffs installed
+* World buff timers, if you have [PizzaWorldBuffs](https://github.com/acid9000/PizzaWorldBuffs) installed
 
 Use `/tc` or `/turtlecalendar` to open the calendar, or assign a key in Key Bindings. Right-click the calendar for options.
 
@@ -57,8 +57,9 @@ with Wednesday as its day off. The box shows where it is now and counts down to 
 
 World buffs are less useful on RavenCraft than on Blizzard's servers, because they are removed when you enter a raid.
 The world buff bar (Onyxia and Nefarian head timers for Stormwind and Orgrimmar) therefore only appears when
-PizzaWorldBuffs is installed and enabled. Without it, TurtleCalendar
-doesn't join the PizzaWorldBuffs chat channel or share timers, and the option is left out of the right-click menu.
+[PizzaWorldBuffs](https://github.com/acid9000/PizzaWorldBuffs) (2.0.0 or later) is installed and enabled. TurtleCalendar reads the timers PizzaWorldBuffs has
+collected, so the bar always matches it. TurtleCalendar itself never joins a chat channel or shares timers. Without
+PizzaWorldBuffs, the bar and its right-click option are hidden.
 
 > [!NOTE]
 > **Edge of Madness** and **Battleground of the day** still use Turtle WoW's schedules, which are not confirmed on

@@ -206,13 +206,9 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 	---@class MinimapIcon
 	m.minimap_icon = m.MinimapIcon.new()
 
-	-- World buff timers come from the PizzaWorldBuffs network. Without that addon the bar is hidden and the
-	-- module isn't started, so the calendar doesn't join its chat channel or broadcast timers.
-	m.pwb_loaded = IsAddOnLoaded( "PizzaWorldBuffs" ) and true or false
-	if m.pwb_loaded then
-		---@class WorldBuffs
-		m.world_buffs = m.WorldBuffs.new()
-	end
+	-- World buff timers are read from PizzaWorldBuffs. Without that addon the bar and its menu option are hidden.
+	m.world_buffs = IsAddOnLoaded( "PizzaWorldBuffs" ) and m.WorldBuffs.new() or nil
+	m.pwb_loaded = m.world_buffs ~= nil
 
 	m.font_header = CreateFont( "TCFontHeader" )
 	m.font_header:SetFont( AoboshiOne_font_path, 25, "" )
@@ -636,7 +632,7 @@ function TurtleCalendar.create_box( parent, data )
 				buff_frame[ "text_frame" .. i ]:SetScript( "OnEnter", function()
 					local faction = this.index < 3 and "A" or "H"
 					local boss = mod( this.index - 1, 3 ) == 0 and "O" or "N"
-					local timer = m.db.wb_timers and m.db.wb_timers[ faction ] and m.db.wb_timers[ faction ][ boss ]
+					local timer = m.world_buffs and m.world_buffs.get_timer( faction, boss )
 					if not timer then return end
 
 					GameTooltip:SetOwner( this, "ANCHOR_BOTTOMRIGHT" )
@@ -645,7 +641,7 @@ function TurtleCalendar.create_box( parent, data )
 					local timerColor = m.world_buffs.get_timer_color( timer.witness, timer.receivedFrom )
 					local h, min = m.world_buffs.get_time_left( timer.h, timer.m )
 					GameTooltip:AddLine( m.colors.white .. 'Time left: ' .. timerColor .. m.world_buffs.to_string( h, min ) )
-					local witness = timer.witness == m.player and 'YOU' or timer.witness
+					local witness = timer.witness == m.player and 'YOU' or (timer.witness or '?')
 					GameTooltip:AddLine( m.colors.white .. 'Witness: ' .. m.colors.pizza .. witness )
 					GameTooltip:Show()
 				end )

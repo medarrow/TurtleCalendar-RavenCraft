@@ -7,6 +7,7 @@
 ## Notes-zhCN: 游戏内日历，显示 RavenCraft (Medivh) 的团本重置计时、阶段开放时间、所有角色的团本锁定和副本计时。输入 /turtlecalendar 或 /tc 打开日历，或者在快捷键中指定快捷键，右键打开菜单。
 ## X-Website: https://github.com/medarrow/TurtleCalendar-RavenCraft
 ## X-Original-Website: https://github.com/sica42/TurtleCalendar
+## OptionalDeps: PizzaWorldBuffs
 ## SavedVariablesPerCharacter: TurtleCalendarOptions
 ## SavedVariables: TurtleCalendarGlobalOptions
 

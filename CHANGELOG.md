@@ -6,9 +6,11 @@ All notable changes to TurtleCalendar for RavenCraft. Versions up to 1.4.1 are f
 ## [1.5.1] - 2026-12-07
 
 ### Changed
-- World buffs: the world buff bar, its right-click option and the timer sharing only run when
-  PizzaWorldBuffs is loaded. Without it, the calendar no longer
-  joins the PizzaWorldBuffs chat channel or broadcasts timers. World buffs are removed on entering a raid on RavenCraft.
+- World buffs: the world buff bar and its right-click option only appear when [PizzaWorldBuffs](https://github.com/acid9000/PizzaWorldBuffs) is
+  loaded (world buffs are removed on entering a raid on RavenCraft, so many players skip them). The timers are now read
+  from PizzaWorldBuffs instead of TurtleCalendar's own copy of its old network code, so TurtleCalendar no longer joins
+  the `LFT` channel or broadcasts timers. That old code couldn't read the timer format PizzaWorldBuffs 2.0 sends and
+  would have shown garbled timers.
 - Darkmoon Faire is shown again: RavenCraft uses the Turtle WoW schedule (Mulgore and Elwynn Forest in turn,
   moving on Sunday). Characters that 1.5.0 hid it on get it back once.
 - Raid boxes use RavenCraft's short names: Raid 40 lists MC/BWL/AQ40/Naxx/ES/K40, and the Onyxia and Karazhan
