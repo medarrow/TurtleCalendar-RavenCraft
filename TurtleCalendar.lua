@@ -114,8 +114,9 @@ function TurtleCalendar:init()
 	-- Reset cycles per realm. Anchors are one known reset, in realm time (Europe/Berlin, 05:00 for raids):
 	-- the next reset is projected from it in steps of `interval` days. A timer without an anchor uses the
 	-- reset time learned from any of your characters' saved lockouts; `phase` names the phase that opens it.
-	-- Raid anchors come from https://timers.ravencraft.io/api/resets. eom, bg and dmf are carried over
-	-- from Turtle WoW and have not been checked on RavenCraft.
+	-- Raid anchors come from https://timers.ravencraft.io/api/resets. The Darkmoon Faire follows the
+	-- Turtle WoW schedule (Mulgore and Elwynn Forest in turn, moving on Sunday). eom and bg are carried
+	-- over from Turtle WoW and have not been checked on RavenCraft.
 	self.timers = {
 		[ "Medivh" ] = {
 			[ "raid40" ] = { interval = 7, anchor = m.realm_time( 2026, 12, 9, 5 ) },
@@ -172,7 +173,7 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 		[ 4 ] = { "zg", true },
 		[ 5 ] = { "eom", false },
 		[ 6 ] = { "bg", false },
-		[ 7 ] = { "dmf", false },
+		[ 7 ] = { "dmf", true },
 		[ 8 ] = { "instances", true }
 	}
 
@@ -180,14 +181,19 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 		table.insert( m.db.boxes, 5, { "tmh", true } )
 	end
 
-	-- Once per character: hide the Turtle WoW schedules (Edge of Madness, BG of the day, Darkmoon Faire)
-	-- that are not confirmed on RavenCraft. They can be turned back on from the right-click menu.
+	-- Once per character: hide the Turtle WoW schedules (Edge of Madness, BG of the day) that are not
+	-- confirmed on RavenCraft. They can be turned back on from the right-click menu.
+	-- 1.5.0 also hid the Darkmoon Faire, which keeps the Turtle WoW schedule on RavenCraft: show it again once.
 	if not m.db.ravencraft_defaults then
-		m.db.ravencraft_defaults = true
 		for _, box in ipairs( m.db.boxes ) do
-			if box[ 1 ] == "eom" or box[ 1 ] == "bg" or box[ 1 ] == "dmf" then box[ 2 ] = false end
+			if box[ 1 ] == "eom" or box[ 1 ] == "bg" then box[ 2 ] = false end
 		end
 	end
+	if m.db.ravencraft_defaults == true then
+		local box = m.find( "dmf", m.db.boxes, 1 )
+		if box then box[ 2 ] = true end
+	end
+	m.db.ravencraft_defaults = 2
 
 	-- Global DB
 	TurtleCalendarGlobalOptions = TurtleCalendarGlobalOptions or {}
@@ -200,8 +206,13 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 	---@class MinimapIcon
 	m.minimap_icon = m.MinimapIcon.new()
 
-	---@class WorldBuffs
-	m.world_buffs = m.WorldBuffs.new()
+	-- World buff timers come from the PizzaWorldBuffs network. Without that addon the bar is hidden and the
+	-- module isn't started, so the calendar doesn't join its chat channel or broadcast timers.
+	m.pwb_loaded = IsAddOnLoaded( "PizzaWorldBuffs" ) and true or false
+	if m.pwb_loaded then
+		---@class WorldBuffs
+		m.world_buffs = m.WorldBuffs.new()
+	end
 
 	m.font_header = CreateFont( "TCFontHeader" )
 	m.font_header:SetFont( AoboshiOne_font_path, 25, "" )
@@ -898,7 +909,7 @@ function TurtleCalendar.create_frame()
 		name = m.T[ "Raid" ] .. " 40",
 		background = m.images[ "bwl" ],
 		header = m.T[ "Raid" ] .. " 40",
-		sub1 = "MC/BWL/AQ40/Naxx/ES/Kara",
+		sub1 = "MC/BWL/AQ40/Naxx/ES/K40",
 		sub2 = string.format( m.T[ "Resets every %d days" ], 7 ),
 		width = bw,
 		height = bh
@@ -910,6 +921,7 @@ function TurtleCalendar.create_frame()
 		name = m.T[ "Onyxia" ],
 		background = m.images[ "ony" ],
 		header = m.T[ "Onyxia" ],
+		sub1 = "Ony",
 		sub2 = string.format( m.T[ "Resets every %d days" ], 5 ),
 		width = bw,
 		height = bh
@@ -921,6 +933,7 @@ function TurtleCalendar.create_frame()
 		name = m.T[ "Karazhan" ],
 		background = m.images[ "kara" ],
 		header = m.T[ "Karazhan" ],
+		sub1 = "K10",
 		sub2 = string.format( m.T[ "Resets every %d days" ], 5 ),
 		width = bw,
 		height = bh
@@ -1111,9 +1124,9 @@ function TurtleCalendar.on_update()
 		end
 
 		-- World Buffs
-		m.world_buffs.clear_expired_timers()
 		box = m.boxes.wbuffs
-		if box.is_visible then
+		if m.world_buffs and box.is_visible then
+			m.world_buffs.clear_expired_timers()
 			local buffs_a = m.world_buffs.get_buffs( "A" )
 			local buffs_h = m.world_buffs.get_buffs( "H" )
 			local total_width = 0
@@ -1311,15 +1324,17 @@ function TurtleCalendar.popup_initialize( level )
 			UIDropDownMenu_AddButton( info )
 		end
 
-		UIDropDownMenu_AddButton( {
-			text = m.T[ "World Buffs" ],
-			arg1 = "show_world_buffs",
-			keepShownOnClick = 1,
-			menuList = "WorldBuffs",
-			hasArrow = true,
-			checked = m.db.show_world_buffs,
-			func = toggle_setting
-		} )
+		if m.pwb_loaded then
+			UIDropDownMenu_AddButton( {
+				text = m.T[ "World Buffs" ],
+				arg1 = "show_world_buffs",
+				keepShownOnClick = 1,
+				menuList = "WorldBuffs",
+				hasArrow = true,
+				checked = m.db.show_world_buffs,
+				func = toggle_setting
+			} )
+		end
 
 		UIDropDownMenu_AddButton( {
 			text = m.T[ "Weekly quest reminder" ],
@@ -1370,7 +1385,8 @@ function TurtleCalendar.reorder()
 	local vis_big = 0
 	local vis_dynamic = 0
 
-	if m.db.show_world_buffs then
+	local show_world_buffs = m.show_world_buffs()
+	if show_world_buffs then
 		top = -35
 	end
 
@@ -1450,8 +1466,8 @@ function TurtleCalendar.reorder()
 	m.height = m.height - top - 30 + (m.frame_padding * 2)
 
 	box = m.boxes[ "wbuffs" ]
-	box.set_visibility( m.db.show_world_buffs )
-	if m.db.show_world_buffs then
+	box.set_visibility( show_world_buffs )
+	if show_world_buffs then
 		box.sub1:SetWidth( m.width - (m.frame_padding * 3) - 5 )
 		box.sub1:SetHeight( 10 )
 		if m.db.show_og_buffs and m.db.show_sw_buffs and m.width < 700 then
@@ -1467,6 +1483,11 @@ function TurtleCalendar.reorder()
 
 	m.popup:SetWidth( m.width * (m.db.scale or 1) )
 	m.on_resize()
+end
+
+---@return boolean
+function TurtleCalendar.show_world_buffs()
+	return m.pwb_loaded and m.db.show_world_buffs and true or false
 end
 
 function TurtleCalendar.show()

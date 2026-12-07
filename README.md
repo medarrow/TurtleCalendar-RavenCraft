@@ -1,6 +1,6 @@
 # TurtleCalendar for RavenCraft
 
-**Version:** 1.5.0
+**Version:** 1.5.1
 **Game version:** RavenCraft, 1.12.1 client (Interface 11200)
 
 An in-game calendar of raid reset timers for the [RavenCraft](https://ravencraft.io/) realm **Medivh**.
@@ -12,7 +12,8 @@ It shows:
 * Raids that aren't out yet, counting down to the phase that opens them
 * Raid lockouts and instance IDs for all your characters on the realm
 * Your 5-per-hour instance lockout timers
-* World buff timers
+* Darkmoon Faire location (Mulgore or Elwynn Forest)
+* World buff timers, if you have PizzaWorldBuffs installed
 
 Use `/tc` or `/turtlecalendar` to open the calendar, or assign a key in Key Bindings. Right-click the calendar for options.
 
@@ -26,23 +27,43 @@ Raids reset at **05:00 realm time** (Central European Time, CET/CEST). The calen
 countdowns are right whatever time zone your PC is in. To compare, see the live timers at
 [timers.ravencraft.io](https://timers.ravencraft.io/).
 
-| Box | Raids | Resets every | Opens |
-| --- | --- | --- | --- |
-| Raid 40 | Molten Core, Blackwing Lair, AQ40, Naxxramas, Emerald Sanctum, Tower of Karazhan | 7 days (Wednesday) | Molten Core is out; the rest open with their phases |
-| Onyxia | Onyxia's Lair | 5 days | Out |
-| Karazhan | Lower Karazhan Halls | 5 days | Out |
-| Raid 20 | Zul'Gurub, Ruins of Ahn'Qiraj | 3 days | Phase 2, 19 December 2026 |
-| Timbermaw Hold | Timbermaw Hold | 7 days | Phase 4, 17 April 2027 |
+| Box | Raid | Short | Size | Resets every | Opens |
+| --- | --- | --- | --- | --- | --- |
+| Raid 40 | Molten Core | MC | 40 | 7 days (Wednesday) | Out |
+| Raid 40 | Blackwing Lair | BWL | 40 | 7 days (Wednesday) | Phase 3, 20 February 2027 |
+| Raid 40 | Emerald Sanctum | ES | 40 | 7 days (Wednesday) | Phase 2, 19 December 2026 |
+| Raid 40 | Ahn'Qiraj Temple | AQ40 | 40 | 7 days (Wednesday) | Phase 4, 17 April 2027 |
+| Raid 40 | Naxxramas | Naxx | 40 | 7 days (Wednesday) | Phase 5, 19 June 2027 |
+| Raid 40 | Tower of Karazhan | K40 | 40 | 7 days (Wednesday) | Phase 6, 21 August 2027 |
+| Onyxia | Onyxia's Lair | Ony | 40 | 5 days | Out |
+| Karazhan | Lower Karazhan Halls | K10 | 10 | 5 days | Out |
+| Raid 20 | Zul'Gurub | ZG | 20 | 3 days | Phase 2, 19 December 2026 |
+| Raid 20 | Ruins of Ahn'Qiraj | AQ20 | 20 | 3 days | Phase 4, 17 April 2027 |
+| Timbermaw Hold | Timbermaw Hold | TH | 20 | 7 days | Phase 4, 17 April 2027 |
+
+The Raid 40 box counts down to the weekly reset all of these share, so it already runs while only Molten Core is out.
 
 Until a raid opens, its box counts down to the phase launch and reads "Opens with Phase N".
 For raids whose first reset isn't built into the addon yet (Raid 20 and Timbermaw Hold), the box reads
 "Reset time not known yet" until one of your characters gets saved there; the addon then remembers that reset for
 every character on the realm and keeps projecting it forward.
 
+## 🎪 Darkmoon Faire
+
+The Faire takes turns between **Mulgore** (Thunder Bluff) and **Elwynn Forest** (Goldshire), moving every week on Sunday,
+with Wednesday as its day off. The box shows where it is now and counts down to its next move.
+
+## 🍕 World buffs
+
+World buffs are less useful on RavenCraft than on Blizzard's servers, because they are removed when you enter a raid.
+The world buff bar (Onyxia and Nefarian head timers for Stormwind and Orgrimmar) therefore only appears when
+PizzaWorldBuffs is installed and enabled. Without it, TurtleCalendar
+doesn't join the PizzaWorldBuffs chat channel or share timers, and the option is left out of the right-click menu.
+
 > [!NOTE]
-> **Edge of Madness**, **Battleground of the day** and **Darkmoon Faire** still use Turtle WoW's schedules, which are
-> not confirmed on RavenCraft, so they are hidden by default. Turn them on from the right-click menu if you want them.
-> If you know RavenCraft's schedule for any of them, please [open an issue](https://github.com/medarrow/TurtleCalendar-RavenCraft/issues).
+> **Edge of Madness** and **Battleground of the day** still use Turtle WoW's schedules, which are not confirmed on
+> RavenCraft, so they are hidden by default. Turn them on from the right-click menu if you want them.
+> If you know RavenCraft's schedule for either, please [open an issue](https://github.com/medarrow/TurtleCalendar-RavenCraft/issues).
 
 If you are grouped and the group leader does a "Reset all instances", you have to reset the current instance timer
 yourself with `/tc reset`. You don't need to if the group leader also has TurtleCalendar.
@@ -62,7 +83,7 @@ See https://documentation.help/Manuale_LUA/dateformat.htm for the options.
 
 ## ⚙️ Options (right-click the calendar)
 
-- Show or hide each box, and the world buff bar
+- Show or hide each box, and the world buff bar (with PizzaWorldBuffs)
 - Condensed timers (drop days and hours when they are zero)
 - Show timers and/or reset dates
 - Weekly quest reminder
@@ -71,21 +92,26 @@ See https://documentation.help/Manuale_LUA/dateformat.htm for the options.
 
 ## 📦 Installation
 
-The folder **must be named `TurtleCalendar`**, not `TurtleCalendar-RavenCraft`, or the addon's textures and fonts won't load.
+1. Download **`TurtleCalendar-RavenCraft-vX.Y.Z.zip`** from the [latest release](https://github.com/medarrow/TurtleCalendar-RavenCraft/releases/latest).
+   Use the attached ZIP, not the "Source code" downloads.
+2. Extract it into `<your WoW folder>\Interface\AddOns\`. It contains a ready-named `TurtleCalendar` folder.
+3. Restart WoW, or log out to the character screen and back in.
 
-With git:
+To update, delete the old `Interface\AddOns\TurtleCalendar` folder and extract the new release the same way. Your settings
+are saved in the `WTF` folder and are kept.
+
+> [!IMPORTANT]
+> The folder must be named `TurtleCalendar`. The "Source code" downloads and the green **Code** button unpack to
+> `TurtleCalendar-RavenCraft-...`; with that name the addon's textures and fonts won't load.
+
+With git, for development:
 ```
 cd "<your WoW folder>\Interface\AddOns"
 git clone https://github.com/medarrow/TurtleCalendar-RavenCraft.git TurtleCalendar
 ```
 
-Manual install:
-1. Download the ZIP from the green **Code** button on GitHub and extract it into `Interface\AddOns\`.
-2. Rename the extracted folder from `TurtleCalendar-RavenCraft-main` to `TurtleCalendar`.
-3. Restart WoW.
-
-Updating from the Turtle WoW version: replace the folder. Your settings are kept. Edge of Madness, Battleground of the day
-and Darkmoon Faire are hidden once on each character's first login; turn them back on from the right-click menu if you want them.
+Coming from the Turtle WoW version: replace the folder; settings are kept. Edge of Madness and Battleground of the day
+are hidden once on each character's first login; turn them back on from the right-click menu if you want them.
 
 ---
 

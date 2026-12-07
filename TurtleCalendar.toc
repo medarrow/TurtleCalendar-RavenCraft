@@ -2,8 +2,8 @@
 ## Title: |cffabd473Turtle|cffffffffCalendar|r |cff9d9d9d(RavenCraft)|r
 ## Title-zhCN: 乌龟日历 (RavenCraft)
 ## Author: sica, RavenCraft port by medarrow
-## Version: 1.5.0
-## Notes: In-game calendar with RavenCraft (Medivh) raid reset timers, phase openings, raid lockouts for all your characters and instance timers. /tc to open.
+## Version: 1.5.1
+## Notes: In-game calendar with RavenCraft (Medivh) raid reset timers, phase openings, raid lockouts for all your characters, Darkmoon Faire and instance timers. /tc to open.
 ## Notes-zhCN: 游戏内日历，显示 RavenCraft (Medivh) 的团本重置计时、阶段开放时间、所有角色的团本锁定和副本计时。输入 /turtlecalendar 或 /tc 打开日历，或者在快捷键中指定快捷键，右键打开菜单。
 ## X-Website: https://github.com/medarrow/TurtleCalendar-RavenCraft
 ## X-Original-Website: https://github.com/sica42/TurtleCalendar

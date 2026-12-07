@@ -3,6 +3,18 @@
 All notable changes to TurtleCalendar for RavenCraft. Versions up to 1.4.1 are from
 [sica42/TurtleCalendar](https://github.com/sica42/TurtleCalendar) (Turtle WoW).
 
+## [1.5.1] - 2026-12-07
+
+### Changed
+- World buffs: the world buff bar, its right-click option and the timer sharing only run when
+  PizzaWorldBuffs is loaded. Without it, the calendar no longer
+  joins the PizzaWorldBuffs chat channel or broadcasts timers. World buffs are removed on entering a raid on RavenCraft.
+- Darkmoon Faire is shown again: RavenCraft uses the Turtle WoW schedule (Mulgore and Elwynn Forest in turn,
+  moving on Sunday). Characters that 1.5.0 hid it on get it back once.
+- Raid boxes use RavenCraft's short names: Raid 40 lists MC/BWL/AQ40/Naxx/ES/K40, and the Onyxia and Karazhan
+  boxes show Ony and K10.
+- README: install from the release ZIP, and a table of every raid with its short name, size, reset and phase.
+
 ## [1.5.0] - 2026-12-07
 
 First RavenCraft release, forked from TurtleCalendar 1.4.1.
