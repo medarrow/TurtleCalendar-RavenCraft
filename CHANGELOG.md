@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to TurtleCalendar for RavenCraft. Versions up to 1.4.1 are from
+[sica42/TurtleCalendar](https://github.com/sica42/TurtleCalendar) (Turtle WoW).
+
+## [1.5.0] - 2026-12-07
+
+First RavenCraft release, forked from TurtleCalendar 1.4.1.
+
+### Added
+- Reset timers for RavenCraft's **Medivh** realm, taken from [timers.ravencraft.io](https://timers.ravencraft.io/):
+  - Raid 40 (Molten Core, Blackwing Lair, AQ40, Naxxramas, Emerald Sanctum, Tower of Karazhan): every 7 days, Wednesday 05:00 realm time.
+  - Onyxia's Lair and Lower Karazhan Halls: every 5 days, 05:00 realm time.
+  - Raid 20 (Zul'Gurub, Ruins of Ahn'Qiraj): every 3 days. Timbermaw Hold: every 7 days.
+- Phase openings: raids that aren't out yet count down to their phase launch and show "Opens with Phase N"
+  (Zul'Gurub and Edge of Madness: Phase 2, 19 December 2026; Timbermaw Hold: Phase 4, 17 April 2027).
+- Reset times learned from lockouts: when a character is saved to a raid whose schedule isn't built in, the addon
+  remembers that reset and projects the next ones from it, shared by every character on the realm.
+
+### Changed
+- Times are worked out from real UTC timestamps and the realm's Central European time zone (with daylight saving),
+  so countdowns no longer depend on the player's own time zone. The old version shifted the clock by an hour based on
+  whether the player's PC was on daylight saving time.
+- Unknown realms fall back to Medivh's timers instead of Nordanaar's, and lockouts are now saved under the real
+  realm name rather than the fallback one.
+- Edge of Madness, Battleground of the day and Darkmoon Faire are hidden by default (once per character) because
+  their Turtle WoW schedules are not confirmed on RavenCraft. Turn them back on from the right-click menu.
+- Removed the Turtle WoW realms (Nordanaar, Tel'Abim, Ambershire).
+- Addon title, notes, author and website point to the RavenCraft fork.
+
+## [1.4.1] - 2026-04-16 (upstream)
+- Fix memory leak.
+- Move Timbermaw Hold to a separate box with the correct reset time.
+- Battlegrounds: remove Sunnyglade Valley, add Thorn Gorge.
+- Add Timbermaw Hold raid.
+
+## Earlier upstream changes
+- Raid lockouts for all characters on the realm (character dropdown in the title bar).
+- Red border on fully locked raid boxes; instance IDs for Onyxia and Karazhan 10.
+- Tower of Karazhan (Kara40) added to the Raid 40 box; weekly quest reminder.
+- Chinese (zhCN/zhTW) localization fixes and fonts, contributed by orange-pig.
+- Daylight saving fix and manual instance reset fix.
+
+See the [upstream commit history](https://github.com/sica42/TurtleCalendar/commits/main) for details.

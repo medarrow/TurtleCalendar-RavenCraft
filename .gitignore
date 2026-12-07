@@ -1,0 +1,18 @@
+# Local scratch work (test scripts, notes, temp output)
+.scratch/
+
+# Editors and tools
+.vscode/
+.idea/
+.claude/
+*.code-workspace
+*.swp
+*~
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Release archives
+*.zip

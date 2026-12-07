@@ -66,4 +66,6 @@ TurtleCalendar_translation[ "enUS" ] = {
 	[ "Ruins of Ahn'Qiraj" ] = "Ruins of Ahn'Qiraj",
 	[ "Powered by " ] = "Powered by ",
 	[ "ID" ] = "ID",
+	[ "Opens with Phase %d" ] = "Opens with Phase %d",
+	[ "Reset time not known yet" ] = "Reset time not known yet",
 }

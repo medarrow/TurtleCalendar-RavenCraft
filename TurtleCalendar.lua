@@ -102,37 +102,31 @@ TurtleCalendar.quests = {
 function TurtleCalendar:init()
 	self.utc_offset = m.get_utc_offset()
 	self.reset_pattern = string.gsub( INSTANCE_RESET_SUCCESS, "%%s", "(.+)" )
+	-- Phase launches on RavenCraft (UTC), from the content roadmap shown on https://timers.ravencraft.io/
+	self.phases = {
+		[ 2 ] = m.utc_time( 2026, 12, 19, 16 ),
+		[ 3 ] = m.utc_time( 2027, 2, 20, 17 ),
+		[ 4 ] = m.utc_time( 2027, 4, 17, 16 ),
+		[ 5 ] = m.utc_time( 2027, 6, 19, 16 ),
+		[ 6 ] = m.utc_time( 2027, 8, 21, 16 )
+	}
+
+	-- Reset cycles per realm. Anchors are one known reset, in realm time (Europe/Berlin, 05:00 for raids):
+	-- the next reset is projected from it in steps of `interval` days. A timer without an anchor uses the
+	-- reset time learned from any of your characters' saved lockouts; `phase` names the phase that opens it.
+	-- Raid anchors come from https://timers.ravencraft.io/api/resets. eom, bg and dmf are carried over
+	-- from Turtle WoW and have not been checked on RavenCraft.
 	self.timers = {
-		[ "Nordanaar" ] = {
-			[ "raid40" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 9, day = 3, hour = 3 } ) },
-			[ "ony" ] = { interval = 5, anchor = m.time_utc( { year = 2025, month = 9, day = 1, hour = 3 } ) },
-			[ "kara" ] = { interval = 5, anchor = m.time_utc( { year = 2025, month = 9, day = 2, hour = 3 } ) },
-			[ "zg" ] = { interval = 3, anchor = m.time_utc( { year = 2025, month = 8, day = 30, hour = 3 } ) },
-			[ "tmh" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 8, day = 29, hour = 3 } ) },
-			[ "eom" ] = { interval = 14, anchor = m.time_utc( { year = 2025, month = 4, day = 7, hour = 23 } ) },
-			[ "bg" ] = { interval = 1, anchor = m.time_utc( { year = 2025, month = 9, day = 0, hour = 23 } ) },
-			[ "dmf" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 8, day = 30, hour = 23 } ) }
-		},
-		[ "Tel'Abim" ] = {
-			[ "raid40" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 9, day = 4, hour = 3 } ) },
-			[ "ony" ] = { interval = 5, anchor = m.time_utc( { year = 2025, month = 9, day = 0, hour = 3 } ) },
-			[ "kara" ] = { interval = 5, anchor = m.time_utc( { year = 2025, month = 9, day = 0, hour = 3 } ) },
-			[ "zg" ] = { interval = 3, anchor = m.time_utc( { year = 2025, month = 8, day = 28, hour = 3 } ) },
-			[ "tmh" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 8, day = 27, hour = 3 } ) },
-			[ "eom" ] = { interval = 14, anchor = m.time_utc( { year = 2025, month = 4, day = 7, hour = 23 } ) },
-			[ "bg" ] = { interval = 1, anchor = m.time_utc( { year = 2025, month = 9, day = 0, hour = 23 } ) },
-			[ "dmf" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 8, day = 30, hour = 23 } ) }
-		},
-		[ "Ambershire" ] = {
-			[ "raid40" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 9, day = 3, hour = 3 } ) },
-			[ "ony" ] = { interval = 5, anchor = m.time_utc( { year = 2025, month = 9, day = 1, hour = 3 } ) },
-			[ "kara" ] = { interval = 5, anchor = m.time_utc( { year = 2025, month = 9, day = 2, hour = 3 } ) },
-			[ "zg" ] = { interval = 3, anchor = m.time_utc( { year = 2025, month = 8, day = 30, hour = 3 } ) },
-			[ "tmh" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 8, day = 29, hour = 3 } ) },
-			[ "eom" ] = { interval = 14, anchor = m.time_utc( { year = 2025, month = 4, day = 7, hour = 23 } ) },
-			[ "bg" ] = { interval = 1, anchor = m.time_utc( { year = 2025, month = 9, day = 0, hour = 23 } ) },
-			[ "dmf" ] = { interval = 7, anchor = m.time_utc( { year = 2025, month = 8, day = 30, hour = 23 } ) }
-		},
+		[ "Medivh" ] = {
+			[ "raid40" ] = { interval = 7, anchor = m.realm_time( 2026, 12, 9, 5 ) },
+			[ "ony" ] = { interval = 5, anchor = m.realm_time( 2026, 12, 12, 5 ) },
+			[ "kara" ] = { interval = 5, anchor = m.realm_time( 2026, 12, 12, 5 ) },
+			[ "zg" ] = { interval = 3, phase = 2 },
+			[ "tmh" ] = { interval = 7, phase = 4 },
+			[ "eom" ] = { interval = 14, anchor = m.realm_time( 2025, 4, 8, 0 ), phase = 2 },
+			[ "bg" ] = { interval = 1, anchor = m.realm_time( 2025, 9, 1, 0 ) },
+			[ "dmf" ] = { interval = 7, anchor = m.realm_time( 2025, 8, 31, 0 ) }
+		}
 	}
 
 	self.frame = CreateFrame( "Frame" )
@@ -176,9 +170,9 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 		[ 2 ] = { "ony", true },
 		[ 3 ] = { "kara", true },
 		[ 4 ] = { "zg", true },
-		[ 5 ] = { "eom", true },
-		[ 6 ] = { "bg", true },
-		[ 7 ] = { "dmf", true },
+		[ 5 ] = { "eom", false },
+		[ 6 ] = { "bg", false },
+		[ 7 ] = { "dmf", false },
 		[ 8 ] = { "instances", true }
 	}
 
@@ -186,11 +180,22 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 		table.insert( m.db.boxes, 5, { "tmh", true } )
 	end
 
+	-- Once per character: hide the Turtle WoW schedules (Edge of Madness, BG of the day, Darkmoon Faire)
+	-- that are not confirmed on RavenCraft. They can be turned back on from the right-click menu.
+	if not m.db.ravencraft_defaults then
+		m.db.ravencraft_defaults = true
+		for _, box in ipairs( m.db.boxes ) do
+			if box[ 1 ] == "eom" or box[ 1 ] == "bg" or box[ 1 ] == "dmf" then box[ 2 ] = false end
+		end
+	end
+
 	-- Global DB
 	TurtleCalendarGlobalOptions = TurtleCalendarGlobalOptions or {}
 	m.gdb = TurtleCalendarGlobalOptions
 	m.gdb.lockouts = m.gdb.lockouts or {}
 	if not m.gdb.lockouts[ m.realm ] then m.gdb.lockouts[ m.realm ] = {} end
+	m.gdb.resets = m.gdb.resets or {}
+	if not m.gdb.resets[ m.realm ] then m.gdb.resets[ m.realm ] = {} end
 
 	---@class MinimapIcon
 	m.minimap_icon = m.MinimapIcon.new()
@@ -237,10 +242,11 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 	m.version = GetAddOnMetadata( m.name, "Version" )
 	m.info( string.format( "(v%s) Loaded", m.version ) )
 
-	-- Fallback to Nordanaar if unknown realm.
-	if m.realm ~= "Nordanaar" and m.realm ~= "Tel'Abim" and m.realm ~= "Ambershire" then
-		m.info( "Raid timers for " .. m.realm .. " not found, using Nordanaar timers." )
-		m.realm = "Nordanaar"
+	-- Lockouts stay under the real realm name; reset cycles fall back to Medivh on an unknown realm.
+	m.timer_realm = m.realm
+	if not m.timers[ m.realm ] then
+		m.info( "Raid timers for " .. m.realm .. " not found, using Medivh timers." )
+		m.timer_realm = "Medivh"
 	end
 end
 
@@ -297,6 +303,12 @@ function TurtleCalendar.events.UPDATE_INSTANCE_INFO()
 				reset = instanceReset,
 				timestamp = time()
 			}
+
+			-- Remember when this raid group resets, for timers without a known anchor.
+			local raid = m.raids[ instanceName ]
+			if raid and instanceReset and instanceReset > 0 then
+				m.gdb.resets[ m.realm ][ raid ] = math.floor( (time() + instanceReset + 30) / 60 ) * 60
+			end
 		end
 	end
 
@@ -1032,11 +1044,20 @@ function TurtleCalendar.on_update()
 		m.server_time = m.get_server_time()
 
 		-- Raid timers
-		for k, v in pairs( m.timers[ m.realm ] ) do
+		for k, v in pairs( m.timers[ m.timer_realm ] ) do
 			---@type BoxFrame
 			local box = m.boxes[ k ]
 			if box and box.is_visible then
-				local next = m.next_raid( v )
+				local next, state = m.next_reset( k )
+				if state == "opens" then
+					box.sub2:SetText( string.format( m.T[ "Opens with Phase %d" ], v.phase ) )
+				elseif state == "unknown" then
+					box.sub2:SetText( m.T[ "Reset time not known yet" ] )
+					next = m.server_time
+				elseif v.phase or not v.anchor then
+					box.sub2:SetText( box.data.sub2 or "" )
+				end
+
 				if m.db.show_timers then
 					local sec_left = next - m.server_time
 					local days, hours, min, sec = m.seconds_dhms( sec_left )
@@ -1065,7 +1086,7 @@ function TurtleCalendar.on_update()
 				end
 
 				if m.db.show_dates then
-					box.date:SetText( date( m.db.date_format, time( date( "*t", next ) ) ) )
+					box.date:SetText( state == "unknown" and "" or date( m.db.date_format, next ) )
 				end
 			end
 		end
@@ -1143,9 +1164,9 @@ function TurtleCalendar.refresh()
 			local box = m.boxes[ v ]
 			if m.instances[ k ] and box.is_visible then
 				if m.current_player then
-					local next = m.next_raid( m.timers[ m.realm ][ v ] )
+					local next, state = m.next_reset( v )
 
-					if date( m.db.date_format, time( date( "*t", next ) ) ) ~= date( m.db.date_format, time( date( "*t", m.instances[ k ].timestamp + m.instances[ k ].reset ) ) ) then
+					if state ~= "unknown" and date( m.db.date_format, next ) ~= date( m.db.date_format, m.instances[ k ].timestamp + m.instances[ k ].reset ) then
 						skip = true
 					end
 				end
@@ -1173,7 +1194,7 @@ function TurtleCalendar.refresh()
 		end
 	end
 
-	for k in pairs( m.timers[ m.realm ] ) do
+	for k in pairs( m.timers[ m.timer_realm ] ) do
 		---@type BoxFrame
 		local box = m.boxes[ k ]
 		if m.db.show_timers then box.time:Show() else box.time:Hide() end
@@ -1196,7 +1217,7 @@ function TurtleCalendar.refresh()
 	end
 
 	-- Edge of Madness
-	local eom_idx = mod( math.floor( (m.sday + 2) / m.timers[ m.realm ][ "eom" ].interval ), 4 ) + 1
+	local eom_idx = mod( math.floor( (m.sday + 2) / m.timers[ m.timer_realm ][ "eom" ].interval ), 4 ) + 1
 
 	m.boxes.eom.header:SetText( m.eom[ eom_idx ].name )
 	m.boxes.eom.mob:SetTexture( m.images[ "eom_" .. m.eom[ eom_idx ].id ].image )
@@ -1212,8 +1233,8 @@ function TurtleCalendar.refresh()
 	m.boxes.bg.next_bg:SetTexture( m.images[ "bg_" .. m.bgs[ bg_idx ].id ].image )
 
 	-- Darkmoon Fair
-	local dmf_idx = mod( math.floor( (m.sday - 3) / m.timers[ m.realm ][ "dmf" ].interval ), 2 ) + 1
-	local now = date( "!*t", m.get_server_time() )
+	local dmf_idx = mod( math.floor( (m.sday - 3) / m.timers[ m.timer_realm ][ "dmf" ].interval ), 2 ) + 1
+	local now = date( "!*t", m.get_server_time() + m.realm_utc_offset( m.get_server_time() ) )
 	local dmf = dmf_idx == 1 and m.T[ "Thunder Bluff" ] or m.T[ "Goldshire" ]
 	local dmf_img = dmf_idx == 1 and "Thunder Bluff" or "Goldshire"
 
@@ -1538,38 +1559,112 @@ function TurtleCalendar.time_utc( t )
 	return time( t ) + m.utc_offset
 end
 
+-- RavenCraft runs on Central European time (Europe/Berlin): UTC+1, or UTC+2 from the last Sunday
+-- of March to the last Sunday of October (01:00 UTC both). Raid resets happen at 05:00 realm time.
+-- These helpers work on real UTC timestamps, so they don't depend on the player's own time zone.
+
+---@param y integer
+---@param mo integer
+---@param d integer
+---@return integer days since 1970-01-01
+function TurtleCalendar.days_from_civil( y, mo, d )
+	if mo <= 2 then y = y - 1 end
+	local era = math.floor( y / 400 )
+	local yoe = y - era * 400
+	local mp = mod( mo + 9, 12 )
+	local doy = math.floor( (153 * mp + 2) / 5 ) + d - 1
+	local doe = yoe * 365 + math.floor( yoe / 4 ) - math.floor( yoe / 100 ) + doy
+
+	return era * 146097 + doe - 719468
+end
+
+---@return integer timestamp of the given UTC date and time
+function TurtleCalendar.utc_time( y, mo, d, h, mi )
+	return m.days_from_civil( y, mo, d ) * 86400 + (h or 0) * 3600 + (mi or 0) * 60
+end
+
+---@param ts integer UTC timestamp
+---@return integer seconds the realm clock is ahead of UTC at that moment
+function TurtleCalendar.realm_utc_offset( ts )
+	local y = date( "!*t", ts ).year
+	local function last_sunday( mo )
+		local day = m.days_from_civil( y, mo, 31 )
+		return day - mod( day + 4, 7 ) -- 1970-01-01 was a Thursday
+	end
+
+	if ts >= last_sunday( 3 ) * 86400 + 3600 and ts < last_sunday( 10 ) * 86400 + 3600 then
+		return 7200
+	end
+
+	return 3600
+end
+
+---@param wall integer realm wall-clock time, counted like a UTC timestamp
+---@return integer UTC timestamp
+function TurtleCalendar.realm_wall_to_utc( wall )
+	local ts = wall - 3600
+	return wall - m.realm_utc_offset( ts )
+end
+
+---@return integer UTC timestamp of the given realm date and time
+function TurtleCalendar.realm_time( y, mo, d, h, mi )
+	return m.realm_wall_to_utc( m.utc_time( y, mo, d, h, mi ) )
+end
+
 ---@return integer seconds
 ---@nodiscard
 function TurtleCalendar.get_server_time()
-	local server_ts = time()
-	local t = date( "*t", server_ts )
-	if not t.isdst then
-		server_ts = server_ts - 3600
-	end
-
-	return server_ts
+	return time()
 end
 
----@return integer
+---@return integer day number in realm time
 function TurtleCalendar.server_day_number()
 	local server_ts = m.server_time or TurtleCalendar.get_server_time()
 
-	return math.floor( server_ts / 86400 )
+	return math.floor( (server_ts + m.realm_utc_offset( server_ts )) / 86400 )
 end
 
----@param raid table
----@return integer seconds
----@nodiscard
-function TurtleCalendar.next_raid( raid )
-	if m.server_time < raid.anchor then
-		return raid.anchor
+---@param anchor integer UTC timestamp of a known reset
+---@param interval integer days between resets
+---@param now integer
+---@return integer UTC timestamp of the next reset after now
+function TurtleCalendar.project_reset( anchor, interval, now )
+	if now < anchor then
+		return anchor
 	end
 
-	local elapsed = m.server_time - raid.anchor
-	local interval = raid.interval * 86400
-	local cycles = math.floor( elapsed / interval )
+	-- Step in realm wall-clock time so resets stay at the same local hour across daylight saving changes.
+	local wall_anchor = anchor + m.realm_utc_offset( anchor )
+	local wall_now = now + m.realm_utc_offset( now )
+	local period = interval * 86400
+	local cycles = math.floor( (wall_now - wall_anchor) / period )
+	local next = m.realm_wall_to_utc( wall_anchor + (cycles + 1) * period )
+	if next <= now then
+		next = m.realm_wall_to_utc( wall_anchor + (cycles + 2) * period )
+	end
 
-	return raid.anchor + (cycles + 1) * interval
+	return next
+end
+
+---@param id string timer id, such as "raid40"
+---@return integer|nil timestamp
+---@return string state "reset", "opens" (counting down to the phase launch) or "unknown"
+---@nodiscard
+function TurtleCalendar.next_reset( id )
+	local timer = m.timers[ m.timer_realm ][ id ]
+	local now = m.server_time or m.get_server_time()
+
+	local opens = timer.phase and m.phases[ timer.phase ]
+	if opens and now < opens then
+		return opens, "opens"
+	end
+
+	local anchor = timer.anchor or (m.gdb and m.gdb.resets[ m.realm ] and m.gdb.resets[ m.realm ][ id ])
+	if not anchor then
+		return nil, "unknown"
+	end
+
+	return m.project_reset( anchor, timer.interval, now ), "reset"
 end
 
 ---@param seconds integer
