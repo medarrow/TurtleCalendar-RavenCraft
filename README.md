@@ -1,6 +1,6 @@
 # TurtleCalendar for RavenCraft
 
-**Version:** 1.5.1
+**Version:** 1.5.2
 **Game version:** RavenCraft, 1.12.1 client (Interface 11200)
 
 An in-game calendar of raid reset timers for the [RavenCraft](https://ravencraft.io/) realm **Medivh**.
@@ -24,27 +24,29 @@ Use `/tc` or `/turtlecalendar` to open the calendar, or assign a key in Key Bind
 ## ⏰ RavenCraft reset times
 
 Raids reset at **05:00 realm time** (Central European Time, CET/CEST). The calendar works this out from UTC, so the
-countdowns are right whatever time zone your PC is in. To compare, see the live timers at
+countdowns are right whatever time zone your PC is in. Under each countdown the calendar shows the day and time of the
+reset in **your own** time zone, e.g. "Tue 10:00 PM" for the Wednesday 05:00 reset seen from US Central time. To compare, see the live timers at
 [timers.ravencraft.io](https://timers.ravencraft.io/).
 
 | Box | Raid | Short | Size | Resets every | Opens |
 | --- | --- | --- | --- | --- | --- |
 | Raid 40 | Molten Core | MC | 40 | 7 days (Wednesday) | Out |
 | Raid 40 | Blackwing Lair | BWL | 40 | 7 days (Wednesday) | Phase 3, 20 February 2027 |
-| Raid 40 | Emerald Sanctum | ES | 40 | 7 days (Wednesday) | Phase 2, 19 December 2026 |
+| Raid 40 | Emerald Sanctum | ES | 40 | 7 days (Wednesday) | Out (Phase 2) |
 | Raid 40 | Ahn'Qiraj Temple | AQ40 | 40 | 7 days (Wednesday) | Phase 4, 17 April 2027 |
 | Raid 40 | Naxxramas | Naxx | 40 | 7 days (Wednesday) | Phase 5, 19 June 2027 |
 | Raid 40 | Tower of Karazhan | K40 | 40 | 7 days (Wednesday) | Phase 6, 21 August 2027 |
 | Onyxia | Onyxia's Lair | Ony | 40 | 5 days | Out |
 | Karazhan | Lower Karazhan Halls | K10 | 10 | 5 days | Out |
-| Raid 20 | Zul'Gurub | ZG | 20 | 3 days | Phase 2, 19 December 2026 |
+| Raid 20 | Zul'Gurub | ZG | 20 | 3 days | Out (Phase 2) |
 | Raid 20 | Ruins of Ahn'Qiraj | AQ20 | 20 | 3 days | Phase 4, 17 April 2027 |
 | Timbermaw Hold | Timbermaw Hold | TH | 20 | 7 days | Phase 4, 17 April 2027 |
 
-The Raid 40 box counts down to the weekly reset all of these share, so it already runs while only Molten Core is out.
+The Raid 40 box counts down to the weekly reset all of these share. The Raid 20 box counts down to Zul'Gurub's reset,
+which Ruins of Ahn'Qiraj is expected to share.
 
 Until a raid opens, its box counts down to the phase launch and reads "Opens with Phase N".
-For raids whose first reset isn't built into the addon yet (Raid 20 and Timbermaw Hold), the box reads
+For raids whose first reset isn't built into the addon yet (Timbermaw Hold), the box reads
 "Reset time not known yet" until one of your characters gets saved there; the addon then remembers that reset for
 every character on the realm and keeps projecting it forward.
 
@@ -87,6 +89,7 @@ See https://documentation.help/Manuale_LUA/dateformat.htm for the options.
 - Show or hide each box, and the world buff bar (with PizzaWorldBuffs)
 - Condensed timers (drop days and hours when they are zero)
 - Show timers and/or reset dates
+- Show reset day and time (on by default): the weekday and 12-hour time of each reset, in your time zone
 - Weekly quest reminder
 
 ---

@@ -3,6 +3,27 @@
 All notable changes to TurtleCalendar for RavenCraft. Versions up to 1.4.1 are from
 [sica42/TurtleCalendar](https://github.com/sica42/TurtleCalendar) (Turtle WoW).
 
+## [1.5.2] - 2026-12-20
+
+### Fixed
+- Layout: a player saw the Darkmoon Faire box in the raid row, outside the window, with the world buff
+  "Powered by" label over the Timbermaw Hold box. The layout now places boxes by type (raids in the first row;
+  Battleground, Darkmoon Faire and Instances in the second), whatever order the saved list is in. It clears old
+  anchors first, and it shows or hides the world buff bar before anything else.
+- The saved box list is repaired at login: unknown and duplicate entries are dropped and missing boxes are added.
+- The resize grip can no longer make the window smaller or larger than the calendar can scale to, and resizing
+  before the first layout no longer errors.
+
+- A box listed twice in the saved settings no longer anchors to itself (which left it with no position).
+- Raid 20 now counts down to Zul'Gurub's reset (every 3 days, 05:00 realm time) from the realm's timer data, instead
+  of "Reset time not known yet" until you got a ZG lockout.
+
+### Added
+- Each countdown shows the weekday and time of the reset in your own time zone, such as "Tue 10:00 PM"
+  (with the date in front when "Show dates" is on). Turn it off with "Show reset day and time" in the right-click menu.
+- If drawing the calendar fails, the first error of the session is printed to chat with a link to report it
+  (the 1.12 client hides Lua errors by default).
+
 ## [1.5.1] - 2026-12-07
 
 ### Changed

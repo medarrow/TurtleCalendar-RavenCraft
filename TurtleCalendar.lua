@@ -122,7 +122,7 @@ function TurtleCalendar:init()
 			[ "raid40" ] = { interval = 7, anchor = m.realm_time( 2026, 12, 9, 5 ) },
 			[ "ony" ] = { interval = 5, anchor = m.realm_time( 2026, 12, 12, 5 ) },
 			[ "kara" ] = { interval = 5, anchor = m.realm_time( 2026, 12, 12, 5 ) },
-			[ "zg" ] = { interval = 3, phase = 2 },
+			[ "zg" ] = { interval = 3, anchor = m.realm_time( 2026, 12, 21, 5 ), phase = 2 },
 			[ "tmh" ] = { interval = 7, phase = 4 },
 			[ "eom" ] = { interval = 14, anchor = m.realm_time( 2025, 4, 8, 0 ), phase = 2 },
 			[ "bg" ] = { interval = 1, anchor = m.realm_time( 2025, 9, 1, 0 ) },
@@ -159,6 +159,7 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 	if m.db.date_format == nil then if loc == "zhCN" or loc == "zhTW" then m.db.date_format = "%Y/%m/%d" else m.db.date_format = "%d.%m.%Y" end end
 	if m.db.show_timers == nil then m.db.show_timers = true end
 	if m.db.show_dates == nil then m.db.show_dates = false end
+	if m.db.show_reset_time == nil then m.db.show_reset_time = true end
 	if m.db.condensed_timers == nil then m.db.condensed_timers = false end
 	if m.db.show_world_buffs == nil then m.db.show_world_buffs = true end
 	if m.db.show_sw_buffs == nil then m.db.show_sw_buffs = true end
@@ -180,6 +181,20 @@ function TurtleCalendar.events.PLAYER_LOGIN()
 	if (not m.find( "tmh", m.db.boxes, 1 )) then
 		table.insert( m.db.boxes, 5, { "tmh", true } )
 	end
+
+	-- Repair the saved box list: drop unknown and duplicate entries, add any missing box at the end.
+	local known = { raid40 = true, ony = true, kara = true, zg = true, tmh = true, eom = true, bg = true, dmf = true, instances = true }
+	local seen, boxes = {}, {}
+	for _, box in ipairs( m.db.boxes ) do
+		if type( box ) == "table" and known[ box[ 1 ] ] and not seen[ box[ 1 ] ] then
+			seen[ box[ 1 ] ] = true
+			table.insert( boxes, { box[ 1 ], box[ 2 ] and true or false } )
+		end
+	end
+	for _, id in ipairs( { "raid40", "ony", "kara", "zg", "tmh", "eom", "bg", "dmf", "instances" } ) do
+		if not seen[ id ] then table.insert( boxes, { id, id ~= "eom" and id ~= "bg" } ) end
+	end
+	m.db.boxes = boxes
 
 	-- Once per character: hide the Turtle WoW schedules (Edge of Madness, BG of the day) that are not
 	-- confirmed on RavenCraft. They can be turned back on from the right-click menu.
@@ -861,7 +876,7 @@ function TurtleCalendar.create_frame()
 				func = function( player )
 					m.current_player = player
 					UIDropDownMenu_SetSelectedValue( dd, player )
-					m.refresh()
+					m.safe_refresh()
 				end
 			}
 
@@ -1094,8 +1109,8 @@ function TurtleCalendar.on_update()
 					end
 				end
 
-				if m.db.show_dates then
-					box.date:SetText( state == "unknown" and "" or date( m.db.date_format, next ) )
+				if m.show_date_line() then
+					box.date:SetText( state == "unknown" and "" or m.format_reset( next ) )
 				end
 			end
 		end
@@ -1141,7 +1156,7 @@ function TurtleCalendar.on_update()
 		end
 
 		if (m.sday ~= m.server_day_number()) then
-			m.refresh()
+			m.safe_refresh()
 		end
 	end
 end
@@ -1207,7 +1222,7 @@ function TurtleCalendar.refresh()
 		---@type BoxFrame
 		local box = m.boxes[ k ]
 		if m.db.show_timers then box.time:Show() else box.time:Hide() end
-		if m.db.show_dates then
+		if m.show_date_line() then
 			box.date:Show()
 			if m.db.show_timers then
 				box.date:SetPoint( "Bottom", box, "Bottom", 0, 15 )
@@ -1221,7 +1236,7 @@ function TurtleCalendar.refresh()
 		end
 		if box.data.id == "bg" then
 			box.date:SetPoint( "Bottom", box, "Bottom", 0, m.db.show_timers and 48 or 65 )
-			box.time:SetPoint( "Bottom", box, "Bottom", 0, m.db.show_dates and 65 or 55 )
+			box.time:SetPoint( "Bottom", box, "Bottom", 0, m.show_date_line() and 65 or 55 )
 		end
 	end
 
@@ -1271,13 +1286,13 @@ end
 function TurtleCalendar.popup_initialize( level )
 	local function toggle_setting( setting )
 		m.db[ setting ] = not this.checked
-		m.refresh()
+		m.safe_refresh()
 		m.delta = 1
 	end
 
 	local function on_raid_click( arg1 )
 		m.db.boxes[ arg1 ][ 2 ] = not this.checked
-		m.reorder()
+		m.safe_refresh()
 	end
 
 	if level == 1 then
@@ -1301,6 +1316,13 @@ function TurtleCalendar.popup_initialize( level )
 			arg1 = "show_dates",
 			keepShownOnClick = 1,
 			checked = m.db.show_dates,
+			func = toggle_setting
+		} )
+		UIDropDownMenu_AddButton( {
+			text = m.T[ "Show reset day and time" ],
+			arg1 = "show_reset_time",
+			keepShownOnClick = 1,
+			checked = m.db.show_reset_time,
 			func = toggle_setting
 		} )
 		UIDropDownMenu_AddButton( { isTitle = true, notCheckable = true, text = m.T[ "Raids" ] } )
@@ -1360,6 +1382,7 @@ end
 
 function TurtleCalendar.on_resize()
 	local self = m.popup
+	if not self or not m.width or not m.height then return end
 	local min_width, max_width = m.width / 1.7, m.width
 	local width = math.max( min_width, math.min( max_width, self:GetWidth() ) )
 	local scale = (width - (m.frame_padding * 2)) / (m.width - (m.frame_padding * 2))
@@ -1374,50 +1397,61 @@ function TurtleCalendar.on_resize()
 end
 
 function TurtleCalendar.reorder()
-	local prev_box
 	local top = 0
-	local vis_boxes = {}
 	local vis_small = 0
 	local vis_big = 0
 	local vis_dynamic = 0
 
+	-- World buff bar first, so it is right even if anything below fails.
 	local show_world_buffs = m.show_world_buffs()
+	m.boxes[ "wbuffs" ].set_visibility( show_world_buffs )
 	if show_world_buffs then
 		top = -35
 	end
 
+	-- Row 1: raid boxes. Row 2: Battleground, Darkmoon Faire and Instances (or row 1 if there are no raid boxes).
+	-- Boxes keep their order from the menu within each row, whatever order the saved list is in.
+	-- Each box is placed once: a repeated entry would anchor a box to itself, which leaves it with no position.
+	local row1, row2, placed = {}, {}, {}
 	for _, box_info in ipairs( m.db.boxes ) do
 		---@type BoxFrame
 		local box = m.boxes[ box_info[ 1 ] ]
-		box.set_visibility( box_info[ 2 ] )
-
-		if box_info[ 2 ] then
-			table.insert( vis_boxes, box )
-			if box_info[ 1 ] == "bg" or box_info[ 1 ] == "dmf" then
-				vis_big = vis_big + 1
-			elseif box_info[ 1 ] == "instances" then
-				vis_dynamic = vis_dynamic + 1
-			else
-				vis_small = vis_small + 1
+		if box and box_info[ 1 ] ~= "wbuffs" and not placed[ box_info[ 1 ] ] then
+			placed[ box_info[ 1 ] ] = true
+			box.set_visibility( box_info[ 2 ] and true or false )
+			if box_info[ 2 ] then
+				if box_info[ 1 ] == "bg" or box_info[ 1 ] == "dmf" then
+					vis_big = vis_big + 1
+					table.insert( row2, box )
+				elseif box_info[ 1 ] == "instances" then
+					vis_dynamic = vis_dynamic + 1
+					table.insert( row2, box )
+				else
+					vis_small = vis_small + 1
+					table.insert( row1, box )
+				end
 			end
+		end
+	end
 
-			if not prev_box then
-				box:SetPoint( "TopLeft", m.popup.content, "TopLeft", 0, top )
-			else
+	local function place_row( boxes, y )
+		local prev_box
+		for _, box in ipairs( boxes ) do
+			box:ClearAllPoints()
+			if prev_box then
 				box:SetPoint( "TopLeft", prev_box, "TopRight", 5, 0 )
+			else
+				box:SetPoint( "TopLeft", m.popup.content, "TopLeft", 0, y )
 			end
 			prev_box = box
 		end
 	end
 
-	---@type BoxFrame
-	local box = vis_boxes[ vis_small + 1 ]
-	if box then
-		if vis_small == 0 then
-			box:SetPoint( "TopLeft", m.popup.content, "TopLeft", 0, top )
-		else
-			box:SetPoint( "TopLeft", m.popup.content, "TopLeft", 0, top - (222 + 5) )
-		end
+	if vis_small == 0 then
+		place_row( row2, top )
+	else
+		place_row( row1, top )
+		place_row( row2, top - (222 + 5) )
 	end
 
 	local even = (mod( vis_small, 2 ) == 0)
@@ -1461,8 +1495,7 @@ function TurtleCalendar.reorder()
 	m.width = m.width - 30 + (m.frame_padding * 2)
 	m.height = m.height - top - 30 + (m.frame_padding * 2)
 
-	box = m.boxes[ "wbuffs" ]
-	box.set_visibility( show_world_buffs )
+	local box = m.boxes[ "wbuffs" ]
 	if show_world_buffs then
 		box.sub1:SetWidth( m.width - (m.frame_padding * 3) - 5 )
 		box.sub1:SetHeight( 10 )
@@ -1477,6 +1510,9 @@ function TurtleCalendar.reorder()
 		end
 	end
 
+	-- Keep the resize grip within the sizes on_resize allows (60% to 100% of the full layout).
+	m.popup:SetMinResize( m.width / 1.7, m.height / 1.7 )
+	m.popup:SetMaxResize( m.width, m.height + 20 )
 	m.popup:SetWidth( m.width * (m.db.scale or 1) )
 	m.on_resize()
 end
@@ -1491,7 +1527,18 @@ function TurtleCalendar.show()
 		m.popup = m.create_frame()
 	end
 	m.popup:Show()
-	m.refresh()
+	m.safe_refresh()
+end
+
+-- Run refresh, printing the first error of the session to chat (1.12 hides Lua errors by default),
+-- so a broken layout can be reported.
+function TurtleCalendar.safe_refresh()
+	local ok, err = pcall( m.refresh )
+	if not ok and not m.reported_error then
+		m.reported_error = true
+		m.info( "|cffff5555Error while drawing the calendar:|r " .. tostring( err ) )
+		m.info( "Please report this at https://github.com/medarrow/TurtleCalendar-RavenCraft/issues" )
+	end
 end
 
 function TurtleCalendar.hide()
@@ -1682,6 +1729,34 @@ function TurtleCalendar.next_reset( id )
 	end
 
 	return m.project_reset( anchor, timer.interval, now ), "reset"
+end
+
+TurtleCalendar.weekdays = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
+
+---@return boolean true when the line under each countdown shows a date and/or the reset's day and time
+function TurtleCalendar.show_date_line()
+	return (m.db.show_dates or m.db.show_reset_time) and true or false
+end
+
+-- The text under a countdown, in the player's own time zone: the date (if "Show dates" is on) and the weekday and
+-- 12-hour time of the reset (if "Show reset day and time" is on), e.g. "22.12.2026 Tue 10:00 PM".
+---@param ts integer UTC timestamp
+---@return string
+function TurtleCalendar.format_reset( ts )
+	local text = ""
+	if m.db.show_dates then
+		text = date( m.db.date_format, ts )
+	end
+	if m.db.show_reset_time then
+		local t = date( "*t", ts )
+		local h = mod( t.hour, 12 )
+		if h == 0 then h = 12 end
+		local day_time = string.format( "%s %d:%02d %s", m.T[ m.weekdays[ t.wday ] ], h, t.min, t.hour < 12 and m.T[ "AM" ] or m.T[ "PM" ] )
+		-- Without the countdown the line is drawn larger, so put the date and the time on separate lines.
+		local sep = m.db.show_timers and " " or "\n"
+		text = text == "" and day_time or (text .. sep .. day_time)
+	end
+	return text
 end
 
 ---@param seconds integer
